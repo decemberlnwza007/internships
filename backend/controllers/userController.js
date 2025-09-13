@@ -1,5 +1,5 @@
 const User = require('../models/userModel');
-const db = require('../config/db')
+const db = require('../config/db');
 
 exports.getUsers = async (req, res) => {
   try {
@@ -9,39 +9,6 @@ exports.getUsers = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-
-exports.postStudentWithParents = async (req, res, next) => {
-  const client = await db.connect();
-  try {
-    await client.query('BEGIN');
-
-    const studentPayload = mapFrontendToDB(req.body);
-    const student = await User.createStudentInsert(studentPayload, client);
-
-    const parentsPayload = {
-      father_name: req.body.family?.father_name,
-      father_age: req.body.family?.father_age,
-      father_job: req.body.family?.father_job,
-      father_phone: req.body.family?.father_phone,
-      father_address: req.body.family?.father_address,
-      mother_name: req.body.family?.mother_name,
-      mother_age: req.body.family?.mother_age,
-      mother_job: req.body.family?.mother_job,
-      mother_phone: req.body.family?.mother_phone,
-      mother_address: req.body.family?.mother_address
-    };
-    const parents = await User.createParentsInsert(student.id, parentsPayload, client);
-
-    await client.query('COMMIT');
-    res.status(201).json({ student, parents });
-  } catch (err) {
-    await client.query('ROLLBACK');
-    next(err);
-  } finally {
-    client.release();
-  }
-};
-
 
 exports.getUser = async (req, res) => {
   try {
@@ -55,8 +22,6 @@ exports.getUser = async (req, res) => {
 
 exports.login = async (req, res) => {
   const { student_id, password } = req.body;
-  console.log("Login Request:", student_id, password);
-
   try {
     const { user, token } = await User.loginUser(student_id, password);
     res.json({ success: true, user, token });
@@ -75,40 +40,21 @@ exports.createUser = async (req, res) => {
   }
 };
 
-exports.showAllStudent = async (req, res) => {
-  try {
-    const user = await User.showAllStudent();
-    res.status(201).json(user);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-}
-
 exports.updateUserController = async (req, res) => {
   try {
     const { id, username, firstname, lastname } = req.body;
-
     if (!id || !username || !firstname || !lastname) {
       return res.status(400).json({ message: 'กรุณากรอกข้อมูลให้ครบ' });
     }
-
     const updatedUser = await User.updateUser(id, username, firstname, lastname);
+    if (!updatedUser) return res.status(404).json({ message: 'ไม่พบผู้ใช้งานนี้' });
 
-    if (!updatedUser) {
-      return res.status(404).json({ message: 'ไม่พบผู้ใช้งานนี้' });
-    }
-
-    return res.status(200).json({
-      message: 'อัปเดตข้อมูลสำเร็จ',
-      data: updatedUser
-    });
-
+    res.status(200).json({ message: 'อัปเดตข้อมูลสำเร็จ', data: updatedUser });
   } catch (error) {
     console.error('Error updating user:', error);
-    return res.status(500).json({ message: 'เกิดข้อผิดพลาดในเซิร์ฟเวอร์' });
+    res.status(500).json({ message: 'เกิดข้อผิดพลาดในเซิร์ฟเวอร์' });
   }
 };
-
 
 exports.updateUserStatusDisable = async (req, res) => {
   try {
@@ -138,17 +84,6 @@ exports.deleteUser = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-
-exports.createStudentWorkReportController = async (req, res) => {
-  try {
-    const result = await User.createStudentWorkReport(req.body);
-    res.json({ success: true, result });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-}
-
-const toNumOrNull = (v) => (v === undefined || v === null || v === '' ? null : Number(v));
 
 const mapFrontendToDB = (b) => ({
   student_code: b.studentId ?? b.student_code ?? null,
@@ -188,44 +123,27 @@ const mapFrontendToDB = (b) => ({
   internship_end: b.internship_end ?? b.workEnd ?? null,
 });
 
-
 exports.postStudent = async (req, res) => {
   try {
     const mode = (req.query.mode || 'insert').toLowerCase();
 
-    const toIntOrNull = (v) => {
-      if (v === undefined || v === null || v === '') return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? parseInt(n, 10) : null;
-    };
-    const toNumOrNullStrict = (v) => {
-      if (v === undefined || v === null || v === '') return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
-    };
-
+    const toIntOrNull = (v) => (v === undefined || v === null || v === '' ? null : parseInt(v, 10));
+    const toNumOrNull = (v) => (v === undefined || v === null || v === '' ? null : Number(v));
 
     const data = mapFrontendToDB(req.body);
-
     data.academic_year_th = toIntOrNull(data.academic_year_th);
     data.class_year = toIntOrNull(data.class_year);
-    if (data.last_term_gpa !== undefined) data.last_term_gpa = toNumOrNullStrict(data.last_term_gpa);
-    if (data.cumulative_gpa !== undefined) data.cumulative_gpa = toNumOrNullStrict(data.cumulative_gpa);
+    if (data.last_term_gpa !== undefined) data.last_term_gpa = toNumOrNull(data.last_term_gpa);
+    if (data.cumulative_gpa !== undefined) data.cumulative_gpa = toNumOrNull(data.cumulative_gpa);
 
     const need = ['student_code', 'firstname_th', 'lastname_th'];
     const miss = need.filter(k => !data[k]);
-    if (miss.length) {
-      return res.status(400).json({ success: false, error: 'กรอกข้อมูลไม่ครบ', missing: miss });
-    }
+    if (miss.length) return res.status(400).json({ success: false, error: 'กรอกข้อมูลไม่ครบ', missing: miss });
 
     let result;
-    if (mode === 'upsert-cid') {
-      result = await User.createStudentUpsertByCID(data);
-    } else if (mode === 'upsert-code') {
-      result = await User.createStudentUpsertByCode(data);
-    } else {
-      result = await User.createStudentInsert(data);
-    }
+    if (mode === 'upsert-cid') result = await User.createStudentUpsertByCID(data);
+    else if (mode === 'upsert-code') result = await User.createStudentUpsertByCode(data);
+    else result = await User.createStudentInsert(data);
 
     res.status(201).json({
       success: true,
@@ -235,12 +153,107 @@ exports.postStudent = async (req, res) => {
     });
   } catch (err) {
     console.error('postStudent error:', err);
-    if (err.code === '23505') {
-      return res.status(409).json({ success: false, error: 'ข้อมูลซ้ำ (unique constraint)', detail: err.detail || err.message });
-    }
-    if (err.code === '22P02') {
-      return res.status(400).json({ success: false, error: 'รูปแบบข้อมูลไม่ถูกต้อง (ชนิดเลข/วันที่)', detail: err.detail || err.message });
-    }
+    if (err.code === '23505') return res.status(409).json({ success: false, error: 'ข้อมูลซ้ำ (unique constraint)', detail: err.detail || err.message });
+    if (err.code === '22P02') return res.status(400).json({ success: false, error: 'รูปแบบข้อมูลไม่ถูกต้อง (ชนิดเลข/วันที่)', detail: err.detail || err.message });
     res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+exports.showAllStudent = async (_req, res) => {
+  try {
+    const rows = await User.showAllStudent();
+    res.status(200).json(rows); 
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.postStudentWithParents = async (req, res, next) => {
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+
+    const studentPayload = mapFrontendToDB(req.body);
+    const student = await User.createStudentUpsertByCode(studentPayload, client);
+
+    const parentsPayload = {
+      father_name: req.body.family?.father_name,
+      father_age: req.body.family?.father_age,
+      father_job: req.body.family?.father_job,
+      father_phone: req.body.family?.father_phone,
+      father_address: req.body.family?.father_address,
+      mother_name: req.body.family?.mother_name,
+      mother_age: req.body.family?.mother_age,
+      mother_job: req.body.family?.mother_job,
+      mother_phone: req.body.family?.mother_phone,
+      mother_address: req.body.family?.mother_address
+    };
+    const parents = await User.createParentsInsert(student.id, parentsPayload, client);
+
+    await client.query('COMMIT');
+    res.status(201).json({ student, parents });
+  } catch (err) {
+    await client.query('ROLLBACK');
+
+    if (err?.code === '23505') {
+      return res.status(409).json({
+        success: false,
+        error: 'ข้อมูลซ้ำ (unique constraint)',
+        detail: err.detail
+      });
+    }
+    next(err);
+  } finally {
+    client.release();
+  }
+};
+
+exports.createStudentWorkReportController = async (req, res) => {
+  try {
+    const result = await User.createStudentWorkReport(req.body);
+    res.json({ success: true, result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.uploadProfileImage = async (req, res) => {
+  try {
+    const { userId, base64Image } = req.body;
+    if (!userId || !base64Image) return res.status(400).json({ success: false, error: 'ต้องมี userId และ base64Image' });
+
+    const isDataUrl = typeof base64Image === 'string' && base64Image.startsWith('data:image/');
+    const dataUrl = isDataUrl ? base64Image : `data:image/jpeg;base64,${base64Image}`;
+
+    if (dataUrl.length > 7_000_000) return res.status(413).json({ success: false, error: 'รูปใหญ่เกินไป (~5MB)' });
+
+    const user = await User.setProfileImage(userId, dataUrl);
+    if (!user) return res.status(404).json({ success: false, error: 'ไม่พบผู้ใช้' });
+    res.json({ success: true, user });
+  } catch (err) {
+    console.error('uploadProfileImage error:', err);
+    res.status(500).json({ success: false, error: err.message || 'Internal Server Error' });
+  }
+};
+
+exports.getProfileImage = async (req, res) => {
+  try {
+    const dataUrl = await User.getProfileImageByUserId(req.params.id);
+    if (!dataUrl) return res.status(404).json({ success: false, error: 'ไม่พบรูปของผู้ใช้/ยังไม่อัปโหลด' });
+
+    if (req.query.raw === '1') {
+      const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (!match) return res.status(400).json({ success: false, error: 'data URL ไม่ถูกต้อง' });
+      const mime = match[1];
+      const b64 = match[2];
+      const buf = Buffer.from(b64, 'base64');
+      res.setHeader('Content-Type', mime);
+      return res.send(buf);
+    }
+
+    res.json({ success: true, profile_image: dataUrl });
+  } catch (err) {
+    console.error('getProfileImage error:', err);
+    res.status(500).json({ success: false, error: err.message || 'Internal Server Error' });
   }
 };

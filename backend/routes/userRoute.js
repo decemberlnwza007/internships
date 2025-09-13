@@ -1,17 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const userController = require('../controllers/userController');
+const c = require('../controllers/userController');
 
-router.get('/users', userController.getUsers);
-router.get('/users/:id', userController.getUser);
-router.post('/users', userController.createUser);
-router.delete('/users/:id', userController.deleteUser);
-router.put('/users/disable', userController.updateUserStatusDisable);
-router.put('/users/enable', userController.updateUserStatusEnable);
-router.post('/users/login', userController.login);
+router.get('/users', c.getUsers);
+router.get('/users/:id', c.getUser);
+router.post('/users', c.createUser);
+router.delete('/users/:id', c.deleteUser);
+router.put('/users/disable', c.updateUserStatusDisable);
+router.put('/users/enable', c.updateUserStatusEnable);
+router.put('/users/update', c.updateUserController);
+router.post('/users/login', c.login);
 
-router.post('/users/student', userController.postStudentWithParents);
-router.get('/user/student', userController.showAllStudent);
-router.put('/users/update', userController.updateUserController);
+router.post('/users/student', c.postStudentWithParents); 
+router.post('/student', c.postStudent);                
+router.get('/user/student', c.showAllStudent);
+
+router.post('/users/profile-image', c.uploadProfileImage);
+router.get('/users/:id/profile-image', c.getProfileImage);
 
 module.exports = router;

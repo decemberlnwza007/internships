@@ -77,6 +77,16 @@ const routes = [
         path: '/mecha',
         name: 'mecha',
         component: () => import('../components/Admin/StudentInfo/Mecha.vue')
+    },
+    {
+        path: '/subject',
+        name: 'subject',
+        component: () => import('../views/Admin/SubjectView.vue')
+    },
+    {
+        path: '/course',
+        name: 'course',
+        component: () => import('../views/Admin/ShowSubjectView.vue')
     }
     //   {
     //     path: '/progress',
@@ -106,7 +116,7 @@ const routes = [
 ]
 
 const router = createRouter({
-    history: createWebHistory(),
+      history: createWebHistory(import.meta.env.PROD ? '/tanwa/' : '/'),
     routes
 });
 

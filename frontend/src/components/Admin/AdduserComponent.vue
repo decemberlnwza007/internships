@@ -187,7 +187,7 @@ const handleAddUser = async () => {
             status: formData.role,
             isactive: 1,
             student_id: formData.studentId
-        })
+        });
 
         showSuccessToast('เพิ่มผู้ใช้สำเร็จ')
     } catch (error) {

@@ -129,6 +129,97 @@ const createWorkReport = async (data = {}) => {
   return result.rows[0];
 };
 
+const getWeeklytaskReports = async () => {
+  try {
+    const query = 'SELECT * FROM weekly_task_reports';
+
+    const result = await db.query(query);
+
+    return result.rows;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+const createWeeklyTaskReports = async (data = {}) => {
+  const {
+    student_id,
+    academic_year,
+    week_no,
+    start_date,
+    end_date,
+    assigned = null,
+    problem = null,
+    solution = null,
+    learned = null,
+    image1_url = null,
+    image2_url = null,
+  } = data;
+
+  const sql = `
+    INSERT INTO weekly_task_reports (
+      student_id, academic_year, week_no,
+      start_date, end_date,
+      assigned, problem, solution, learned,
+      image1_url, image2_url
+    ) VALUES (
+      $1,$2,$3,
+      $4,$5,
+      $6,$7,$8,$9,
+      $10,$11
+    )
+    ON CONFLICT (student_id, academic_year, week_no)
+    DO UPDATE SET
+      start_date = EXCLUDED.start_date,
+      end_date   = EXCLUDED.end_date,
+      assigned   = EXCLUDED.assigned,
+      problem    = EXCLUDED.problem,
+      solution   = EXCLUDED.solution,
+      learned    = EXCLUDED.learned,
+      image1_url = EXCLUDED.image1_url,
+      image2_url = EXCLUDED.image2_url,
+      updated_at = now()
+    RETURNING *;
+  `;
+  const params = [
+    student_id, academic_year, week_no,
+    start_date, end_date,
+    assigned, problem, solution, learned,
+    image1_url, image2_url,
+  ];
+  const { rows } = await db.query(sql, params);
+  return rows[0];
+};
+
+const getWeeklyTaskReportByKeys = async (student_id, academic_year, week_no) => {
+  const { rows } = await db.query(
+    `SELECT * FROM weekly_task_reports
+     WHERE student_id = $1 AND academic_year = $2 AND week_no = $3
+     LIMIT 1`,
+    [student_id, academic_year, week_no]
+  );
+  return rows[0] || null;
+};
+
+const getWeeklyTaskReportsByStudentYear = async (student_id, academic_year) => {
+  const { rows } = await db.query(
+    `SELECT * FROM weekly_task_reports
+     WHERE student_id = $1 AND academic_year = $2
+     ORDER BY week_no ASC`,
+    [student_id, academic_year]
+  );
+  return rows;
+};
+
+const getWorkReportById = async (student_id_code) => {
+  try {
+    const result = await db.query('SELECT * FROM work_reports WHERE student_id_code = $1', [student_id_code]);
+    
+    return result.rows[0];
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 module.exports = {
   createWorkReport,
@@ -136,5 +227,11 @@ module.exports = {
   getWorkReportByStudentIdCode,
   createAccommodation,
   getAccommodationByStudentId,
-  getAllAccommodation
+  getAllAccommodation,
+  createWeeklyTaskReports,
+  getWeeklyTaskReportByKeys,
+  getWeeklyTaskReportsByStudentYear,
+  getWeeklytaskReports,
+
+  getWorkReportById
 };

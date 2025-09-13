@@ -79,23 +79,25 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">ชื่อจริง (ภาษาอังกฤษ)</label>
-                        <input type="text" placeholder="กรอกชื่อจริง (อังกฤษ)" v-model="firstnameEn" class="input-style" />
+                        <input type="text" placeholder="กรอกชื่อจริง (อังกฤษ)" v-model="firstnameEn"
+                            class="input-style" />
                     </div>
 
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">นามสกุล (ภาษาอังกฤษ)</label>
-                        <input type="text" placeholder="กรอกนามสกุล (อังกฤษ)" v-model="lastnameEn" class="input-style" />
+                        <input type="text" placeholder="กรอกนามสกุล (อังกฤษ)" v-model="lastnameEn"
+                            class="input-style" />
                     </div>
 
-                    <div>
-                        <label class="block text-lg font-semibold text-gray-800 mb-2">สาขาวิชา</label>
-                        <input type="text" placeholder="กรอกสาขาวิชา" v-model="department" class="input-style" />
+                    <div class="md:col-span-2">
+                        <label class="block text-lg font-semibold text-gray-800 mb-2">แผนก/ภาควิชา</label>
+                        <FancyDropdown v-model="departmentSelected" :options="departmentOptions" :loading="deptLoading"
+                            :error="!!deptError" :errorMessage="deptError" placeholder="เลือกแผนก" color="red"
+                            :filterable="true" :remote="false" :clearable="true" :useDaisyUI="false"
+                            @search="onDeptSearch" />
                     </div>
 
-                    <div>
-                        <label class="block text-lg font-semibold text-gray-800 mb-2">ภาควิชา</label>
-                        <input type="text" placeholder="กรอกภาควิชา" class="input-style" />
-                    </div>
+                    
 
                 </div>
 
@@ -113,14 +115,16 @@
 
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">เกรดเฉลี่ยรวม</label>
-                        <input type="text" placeholder="กรอกเกรดเฉลี่ยรวม" v-model="cumulative_gpa" class="input-style" />
+                        <input type="text" placeholder="กรอกเกรดเฉลี่ยรวม" v-model="cumulative_gpa"
+                            class="input-style" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mt-6">
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">บัตรประจำตัวประชาชนเลขที่</label>
-                        <input type="text" placeholder="กรอกเลขบัตรประจำตัวประชาชน" v-model="citizenId" class="input-style" />
+                        <input type="text" placeholder="กรอกเลขบัตรประจำตัวประชาชน" v-model="citizenId"
+                            class="input-style" />
                     </div>
 
                     <div>
@@ -130,12 +134,14 @@
 
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">วันที่ออกบัตร</label>
-                        <input type="text" placeholder="กรอกวันที่ออกบัตร" v-model="idcard_issued_date" class="input-style" />
+                        <input type="text" placeholder="กรอกวันที่ออกบัตร" v-model="idcard_issued_date"
+                            class="input-style" />
                     </div>
 
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">เมื่อวันที่หมดอายุ</label>
-                        <input type="text" placeholder="กรอกวันที่หมดอายุ" v-model="idcardExpiryDate" class="input-style" />
+                        <input type="text" placeholder="กรอกวันที่หมดอายุ" v-model="idcardExpiryDate"
+                            class="input-style" />
                     </div>
                 </div>
 
@@ -157,12 +163,14 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">โรคประจำตัว</label>
-                        <input type="text" placeholder="กรอกโรคประจำตัว" v-model="congenitalDisease" class="input-style" />
+                        <input type="text" placeholder="กรอกโรคประจำตัว" v-model="congenitalDisease"
+                            class="input-style" />
                     </div>
 
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">ยารักษาที่ใช้เป็นประจำ</label>
-                        <input type="text" placeholder="กรอกยารักษาที่ใช้เป็นประจำ" v-model="regularMedication" class="input-style" />
+                        <input type="text" placeholder="กรอกยารักษาที่ใช้เป็นประจำ" v-model="regularMedication"
+                            class="input-style" />
                     </div>
                 </div>
 
@@ -174,11 +182,12 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mt-6">
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">โทรศัพท์</label>
-                        <input type="text" placeholder="กรอกเบอร์โทรศัพท์"  class="input-style" />
+                        <input type="text" placeholder="กรอกเบอร์โทรศัพท์" class="input-style" />
                     </div>
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">โทรศัพท์เคลื่อนที่</label>
-                        <input type="text" placeholder="กรอกเบอร์โทรศัพท์เคลื่อนที่" v-model="phone" class="input-style" />
+                        <input type="text" placeholder="กรอกเบอร์โทรศัพท์เคลื่อนที่" v-model="phone"
+                            class="input-style" />
                     </div>
                     <div>
                         <label class="block text-lg font-semibold text-gray-800 mb-2">โทรสาร</label>
@@ -265,7 +274,8 @@
                         <label class="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
                             โทรศัพท์
                         </label>
-                        <input type="text" placeholder="กรอกเบอร์โทรศัพท์" v-model="fatherPhone" class="input-style w-full" />
+                        <input type="text" placeholder="กรอกเบอร์โทรศัพท์" v-model="fatherPhone"
+                            class="input-style w-full" />
                     </div>
                 </div>
 
@@ -273,7 +283,8 @@
                     <label class="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
                         ที่อยู่บิดา
                     </label>
-                    <input type="text" placeholder="กรอกที่อยู่บิดา" v-model="fatherAddress" class="input-style w-full" />
+                    <input type="text" placeholder="กรอกที่อยู่บิดา" v-model="fatherAddress"
+                        class="input-style w-full" />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 mt-6">
@@ -281,7 +292,8 @@
                         <label class="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
                             ชื่อมารดา
                         </label>
-                        <input type="text" placeholder="กรอกชื่อมารดา" v-model="motherName" class="input-style w-full" />
+                        <input type="text" placeholder="กรอกชื่อมารดา" v-model="motherName"
+                            class="input-style w-full" />
                     </div>
                     <div>
                         <label class="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
@@ -296,13 +308,15 @@
                         <label class="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
                             อาชีพมารดา
                         </label>
-                        <input type="text" placeholder="กรอกอาชีพมารดา" v-model="motherJob" class="input-style w-full" />
+                        <input type="text" placeholder="กรอกอาชีพมารดา" v-model="motherJob"
+                            class="input-style w-full" />
                     </div>
                     <div>
                         <label class="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
                             โทรศัพท์
                         </label>
-                        <input type="text" placeholder="กรอกเบอร์โทรศัพท์" v-model="motherPhone" class="input-style w-full" />
+                        <input type="text" placeholder="กรอกเบอร์โทรศัพท์" v-model="motherPhone"
+                            class="input-style w-full" />
                     </div>
                 </div>
 
@@ -310,7 +324,8 @@
                     <label class="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
                         ที่อยู่มารดา
                     </label>
-                    <input type="text" placeholder="กรอกที่อยู่มารดา" v-model="motherAddress" class="input-style w-full" />
+                    <input type="text" placeholder="กรอกที่อยู่มารดา" v-model="motherAddress"
+                        class="input-style w-full" />
                 </div>
 
 
@@ -563,17 +578,48 @@
                     </div>
                 </div>
 
+
             </div>
-            <button
-            @click="submitStudent"
+            <button @click="submitStudent"
                 class="bg-gradient-to-br w-full from-red-600 cursor-pointer to-red-800 text-white px-8 py-4 rounded-lg font-medium hover:from-red-600 hover:to-red-800 transition-all duration-300 transform shadow-lg">บันทึก</button>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch, reactive, computed } from 'vue';
-import { PlusIcon, TrashIcon, ArrowUp, ArrowDown, Copy } from 'lucide-vue-next';
+import { ref, onMounted, reactive, computed } from 'vue';
+import { Plus as PlusIcon, Trash2 as TrashIcon, ArrowUp, ArrowDown, Copy } from 'lucide-vue-next';
+import axios from '../../utils/axios';
+import FancyDropdown from '../FancyDropdown.vue';
+
+const BASE_URL = import.meta.env.VITE_API_URL;
+
+const deptLoading = ref(false);
+const deptError = ref('');
+const departmentRaw = ref([]);
+const departmentSelected = ref(null);
+
+const departmentOptions = computed(() => {
+  return (departmentRaw.value || []).map(d => ({
+    value: d.id ?? d.department_id ?? d.code ?? d.value,
+    label: d.name_th || d.th_name || d.department_name_th || d.name_en || d.en_name || d.department_name_en || 'ไม่ระบุ',
+  }));
+});
+
+async function fetchDepartmentData(){
+  try{
+    deptError.value = '';
+    deptLoading.value = true;
+    const res = await axios.get(`${BASE_URL}/department/get`);
+    departmentRaw.value = Array.isArray(res.data) ? res.data : [];
+  }catch(err){
+    console.error(err);
+    departmentRaw.value = [];
+    deptError.value = 'ดึงข้อมูลแผนกไม่สำเร็จ';
+  }finally{
+    deptLoading.value = false;
+  }
+}
 
 const student_code = ref("");
 const studentId = ref("");
@@ -582,7 +628,6 @@ const lastname = ref("");
 const firstnameEn = ref("");
 const lastnameEn = ref("");
 const major = ref("");
-const department = ref("");
 const classYear = ref("");
 const lastTermGpa = ref("");
 const cumulativeGpa = ref("");
@@ -617,91 +662,69 @@ const motherJob = ref("");
 const motherPhone = ref("");
 const motherAddress = ref("");
 
-const currentYearEn = new Date().getFullYear();
-
 const images = ref([]);
-
 const currentYearTH = new Date().getFullYear() + 543;
 
 const levelOptions = [
-    { id: 'primary', name: 'ประถมศึกษา' },
-    { id: 'lower-sec', name: 'มัธยมศึกษาตอนต้น' },
-    { id: 'upper-sec', name: 'มัธยมศึกษาตอนปลาย/ปวช.' },
-    { id: 'vocational', name: 'ปวส.' },
-    { id: 'bachelor', name: 'ปริญญาตรี' },
-    { id: 'master', name: 'ปริญญาโท' },
-    { id: 'phd', name: 'ปริญญาเอก' }
-]
+  { id: 'primary',    name: 'ประถมศึกษา' },
+  { id: 'lower-sec',  name: 'มัธยมศึกษาตอนต้น' },
+  { id: 'upper-sec',  name: 'มัธยมศึกษาตอนปลาย/ปวช.' },
+  { id: 'vocational', name: 'ปวส.' },
+  { id: 'bachelor',   name: 'ปริญญาตรี' },
+  { id: 'master',     name: 'ปริญญาโท' },
+  { id: 'phd',        name: 'ปริญญาเอก' }
+];
 
-const currentYear = new Date().getFullYear()
+const currentYear = new Date().getFullYear();
 const yearOptions = computed(() => {
-    const arr = []
-    for (let y = currentYear + 1; y >= currentYear - 40; y--) arr.push(y)
-    return arr
-})
+  const arr = [];
+  for (let y = currentYear + 1; y >= currentYear - 40; y--) arr.push(y);
+  return arr;
+});
 
 const newEdu = () => ({
-    id: crypto.randomUUID?.() ?? String(Math.random()),
-    level: 'upper-sec',
-    school: '',
-    startYear: '',
-    endYear: '',
-    degree: '',
-    major: ''
-})
-
-const educationList = ref([newEdu()])
-
-const addRow = () => {
-    educationList.value.push(newEdu())
-}
-
-const removeRow = (index) => {
-    educationList.value.splice(index, 1)
-}
-
-const duplicateRow = (index) => {
-    const copy = { ...educationList.value[index], id: crypto.randomUUID?.() ?? String(Math.random()) }
-    educationList.value.splice(index + 1, 0, copy)
-}
-
-const moveRow = (index, dir) => {
-    const target = index + dir
-    if (target < 0 || target >= educationList.value.length) return
-    const rows = educationList.value
-    const [row] = rows.splice(index, 1)
-    rows.splice(target, 0, row)
-}
-
-const clearAll = () => {
-    educationList.value = [newEdu()]
-}
+  id: crypto.randomUUID?.() ?? String(Math.random()),
+  level: 'upper-sec',
+  school: '',
+  startYear: '',
+  endYear: '',
+  degree: '',
+  major: ''
+});
+const educationList = ref([newEdu()]);
+const addRow = () => educationList.value.push(newEdu());
+const removeRow = (i) => educationList.value.splice(i, 1);
+const duplicateRow = (i) => {
+  const copy = { ...educationList.value[i], id: crypto.randomUUID?.() ?? String(Math.random()) };
+  educationList.value.splice(i+1, 0, copy);
+};
+const moveRow = (i, dir) => {
+  const target = i + dir;
+  if (target < 0 || target >= educationList.value.length) return;
+  const rows = educationList.value;
+  const [row] = rows.splice(i, 1);
+  rows.splice(target, 0, row);
+};
+const clearAll = () => { educationList.value = [newEdu()]; };
 
 const skills = ['อ่าน', 'เขียน', 'พูด'];
-
 const languages = reactive([
-    { name: 'ภาษาไทย', selectedSkills: [] },
-    { name: 'ภาษาอังกฤษ', selectedSkills: [] },
-])
+  { name: 'ภาษาไทย', selectedSkills: [] },
+  { name: 'ภาษาอังกฤษ', selectedSkills: [] },
+]);
 
-const handleFileUpload = (event) => {
-  const files = Array.from(event.target.files);
+function handleFileUpload(e){
+  const files = Array.from(e.target.files || []);
   files.forEach((file) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
-      images.value.push(e.target.result);
-    }
+    reader.onload = (ev) => images.value.push(ev.target.result);
     reader.readAsDataURL(file);
-  })
+  });
 }
+function removeImage(index){ images.value.splice(index, 1); }
 
-
-const removeImage = (index) => {
-    images.value.splice(index, 1)
-}
-
-const submitStudent = async () => {
-  try {
+async function submitStudent(){
+  try{
     const payload = {
       student_code: studentId.value,
       academic_year_th: currentYearTH,
@@ -710,16 +733,14 @@ const submitStudent = async () => {
       firstname_en: firstnameEn.value || null,
       lastname_en: lastnameEn.value || null,
       major: major.value,
-      department: department.value,
+      department: departmentSelected.value,
       class_year: classYear.value,
       last_term_gpa: lastTermGpa.value,
       cumulative_gpa: cumulativeGpa.value,
       citizen_id: citizenId.value,
       idcard_issued_at: idcardIssuedAt.value || null,
-
       idcard_issued_date: idcardIssuedDate.value || null,
       idcard_expiry_date: idcardExpiryDate.value || null,
-
       ethnicity: ethnicity.value,
       nationality: nationality.value,
       religion: religion.value,
@@ -751,9 +772,8 @@ const submitStudent = async () => {
         mother_address: motherAddress.value
       },
       school_name: "วิทยาลัยเทคนิคสมุทรสาคร",
-
-      internship_start: "2025-01-01" || null,
-      internship_end: "2025-03-01" || null
+      internship_start: "2025-01-01",
+      internship_end: "2025-03-01"
     };
 
     const res = await fetch("http://localhost:3001/users/student", {
@@ -766,31 +786,15 @@ const submitStudent = async () => {
     const data = await res.json();
     alert("✅ บันทึกเรียบร้อยแล้ว!");
     console.log("response:", data);
-  } catch (err) {
+  }catch(err){
     console.error("insert error:", err);
   }
-};
-
+}
 
 onMounted(() => {
-    firstname.value = localStorage.getItem('firstname') || '';
-    lastname.value = localStorage.getItem('lastname') || '';
-    student_code.value = localStorage.getItem('studentId') || '';
-})
-
+  firstname.value = localStorage.getItem('firstname') || '';
+  lastname.value  = localStorage.getItem('lastname') || '';
+  student_code.value = localStorage.getItem('studentId') || '';
+  fetchDepartmentData();
+});
 </script>
-
-<style scoped>
-.scroll-style::-webkit-scrollbar {
-    width: 10px;
-}
-
-.scroll-style::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, #f87171, #dc2626);
-    border-radius: 9999px;
-}
-
-.scroll-style::-webkit-scrollbar-track {
-    background: transparent;
-}
-</style>

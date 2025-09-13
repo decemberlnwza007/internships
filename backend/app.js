@@ -6,6 +6,8 @@ const userRoutes = require('./routes/userRoute');
 const authRoutes = require('./routes/authRoute');
 const workRoutes = require('./routes/workRoute');
 const studentRoutes = require('./routes/studentRoute');
+const courseRoutes = require('./routes/courseRoute');
+const departmentRoutes = require('./routes/departmentRoute');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -24,6 +26,8 @@ app.use('/', userRoutes);
 app.use('/auth', authRoutes);
 app.use('/', workRoutes);
 app.use('/student', studentRoutes);
+app.use('/department', departmentRoutes)
+app.use('/api/course', courseRoutes);
 app.use("/uploads", express.static("uploads"));
 
 app.use((err, _req, res, _next) => {

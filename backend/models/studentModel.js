@@ -24,4 +24,17 @@ const getStudentByDepartmentsMecha = async () => {
     }
 }
 
-module.exports = { getStudentByDepartmentsIT, getStudentByDepartmentsMecha };
+const getStudentDataById = async (student_code) => {
+    try {
+        const result = await db.query(
+            'SELECT * FROM students WHERE student_code = $1',
+            [student_code]
+        );
+        return result.rows[0];
+    } catch (err) {
+        console.error(err);
+        throw err;
+    }
+}
+ 
+module.exports = { getStudentByDepartmentsIT, getStudentByDepartmentsMecha, getStudentDataById };

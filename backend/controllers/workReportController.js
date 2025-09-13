@@ -1,4 +1,7 @@
-const { createWorkReport, getWorkReport, getWorkReportByStudentIdCode, createAccommodation, getAccommodationByStudentId, getAllAccommodation } = require('../models/workReportModel');
+const { createWorkReport, getWorkReport, getWorkReportById, getWorkReportByStudentIdCode, getWeeklytaskReports, getWeeklyTaskReportByKeys, getWeeklyTaskReportsByStudentYear, createWeeklyTaskReports, createAccommodation, getAccommodationByStudentId, getAllAccommodation } = require('../models/workReportModel');
+const { DownloadDocFromTemplateAndContext } = require('../utility/main');
+
+const { getCourse } = require('../models/courseModel');
 
 exports.postWorkReport = async (req, res, next) => {
   try {
@@ -125,6 +128,15 @@ exports.getAccommodationController = async (req, res, next) => {
   }
 };
 
+exports.getWeeklyTaskReportController = async (req, res) => {
+  try {
+    const data = await getWeeklytaskReports();
+    res.status(200).json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
 exports.getAccommodationByStudentIdController = async (req, res, next) => {
   try {
     const { student_id } = req.params;
@@ -142,3 +154,63 @@ exports.getAccommodationByStudentIdController = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.postWeeklyTaskReport = async (req, res, next) => {
+  try {
+    const b = req.body || {};
+    if (!b.student_id || !b.academic_year || !b.week_no || !b.start_date || !b.end_date) {
+      return res.status(400).json({ error: 'student_id, academic_year, week_no, start_date, end_date are required' });
+    }
+    const data = await createWeeklyTaskReports({
+      student_id: b.student_id,
+      academic_year: Number(b.academic_year),
+      week_no: Number(b.week_no),
+      start_date: b.start_date,
+      end_date: b.end_date,
+      assigned: b.assigned || null,
+      problem: b.problem || null,
+      solution: b.solution || null,
+      learned: b.learned || null,
+      image1_url: b.image1_url || null,
+      image2_url: b.image2_url || null,
+    });
+    return res.status(201).json(data);
+  } catch (err) { next(err); }
+};
+
+exports.getWeeklyTaskReportByKeysController = async (req, res, next) => {
+  try {
+    const { student_id, academic_year, week_no } = req.params;
+    if (!student_id || !academic_year || !week_no) {
+      return res.status(400).json({ error: 'student_id, academic_year, week_no are required' });
+    }
+    const row = await getWeeklyTaskReportByKeys(student_id, Number(academic_year), Number(week_no));
+    if (!row) return res.status(404).json({ error: 'Report not found' });
+    return res.status(200).json(row);
+  } catch (err) { next(err); }
+};
+
+exports.getWeeklyTaskReportsByStudentYearController = async (req, res, next) => {
+  try {
+    const { student_id, academic_year } = req.params;
+    if (!student_id || !academic_year) {
+      return res.status(400).json({ error: 'student_id and academic_year are required' });
+    }
+    const rows = await getWeeklyTaskReportsByStudentYear(student_id, Number(academic_year));
+    return res.status(200).json(rows);
+  } catch (err) { next(err); }
+};
+
+exports.GetWorkReportByIdController = async (req, res) => {
+  try {
+    const { id: student_id_code } = req.params;
+    const work = await getWorkReportById(student_id_code);
+    const course = await getCourse();
+
+    console.log(course)
+
+    DownloadDocFromTemplateAndContext(res, "template.docx", work, course, student_id_code)
+  } catch (error) {
+    console.error(error);
+  }
+} 
